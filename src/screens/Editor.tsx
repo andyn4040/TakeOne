@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Route } from '../App';
 import { deleteScript, getScript, newScript, saveScript, type Script } from '../lib/storage';
 import { catalogNo, readTime, wordCount } from '../lib/text';
+import Icon from '../components/Icon';
 
 export default function Editor({ id, go }: { id?: string; go: (r: Route) => void }) {
   const [script, setScript] = useState<Script | null>(null);
@@ -64,34 +65,34 @@ export default function Editor({ id, go }: { id?: string; go: (r: Route) => void
   };
 
   return (
-    <main className="page paper editor">
-      <header className="bar">
-        <button className="icon-btn ghost" aria-label="Back to scripts" onClick={back}>‹</button>
-        <span className="label">{dirty ? 'Editing' : saved ? 'Saved' : 'Script'}</span>
-        <button className="link-label" onClick={() => persist()} disabled={!dirty}>Save</button>
+    <main className="page editor">
+      <header className="topbar">
+        <button className="round" aria-label="Back to scripts" onClick={back}><Icon name="back" /></button>
+        <span className="topbar-title">{dirty ? 'Editing' : saved ? 'Saved' : script.drive ? catalogNo(script.drive.number) : 'Script'}</span>
+        <button className="round dark" aria-label="Save" onClick={() => persist()} disabled={!dirty}><Icon name="done" /></button>
       </header>
 
-      <input className="title-input display" placeholder="Title" value={script.title}
+      <input className="title-input" placeholder="Title" value={script.title}
         onChange={(e) => update({ title: e.target.value })} />
+      <input className="series-input" placeholder="Series (optional)" value={script.series ?? ''}
+        onChange={(e) => update({ series: e.target.value })} />
+      <div className="facts">
+        <span><b>{wordCount(script.body)}</b> words</span>
+        <span><b>{readTime(script.body)}</b> to read</span>
+      </div>
 
-      <dl className="specs centered">
-        <dt>Series</dt>
-        <dd><input className="series-input" placeholder="optional" value={script.series ?? ''}
-          onChange={(e) => update({ series: e.target.value })} /></dd>
-        <dt>Words</dt><dd>{wordCount(script.body)}</dd>
-        <dt>Read time</dt><dd>{readTime(script.body)}</dd>
-        {script.drive && <><dt>Catalog</dt><dd title={script.drive.name}>{catalogNo(script.drive.number)}</dd></>}
-      </dl>
-
-      <div className="note-card sheet-card">
+      <div className="card sheet-card">
         <textarea className="body-input" placeholder={'Write or paste your script.\n\nBlank lines start a new paragraph.'}
           value={script.body} onChange={(e) => update({ body: e.target.value })} />
       </div>
 
       <div className="editor-bar">
-        <button className="link-label" onClick={paste}>Paste</button>
-        {exists.current && <button className="link-label danger" onClick={remove}>Delete</button>}
-        <button className="torn dark" onClick={record} disabled={!script.body.trim()}>Record</button>
+        <button className="round light" aria-label="Paste" onClick={paste}><Icon name="paste" /></button>
+        {exists.current && <button className="round light danger" aria-label="Delete script" onClick={remove}><Icon name="trash" /></button>}
+        <div className="pill-row grow-row">
+          <button className="pill" onClick={record} disabled={!script.body.trim()}>Record</button>
+          <button className="pill-circle" aria-label="Record" onClick={record} disabled={!script.body.trim()}><Icon name="arrow" /></button>
+        </div>
       </div>
     </main>
   );

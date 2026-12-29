@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0b0c"/><circle cx="256" cy="256" r="150" fill="none" stroke="#f5f5f2" stroke-width="22"/><circle cx="256" cy="256" r="88" fill="#ff3b30"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3cdbe"/><stop offset="1" stop-color="#9fae99"/></linearGradient>
+    <radialGradient id="body" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e6e8e6"/><stop offset="1" stop-color="#bfc3bf"/></radialGradient>
+    <radialGradient id="glass" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4b6bb0"/><stop offset=".45" stop-color="#1b2540"/><stop offset="1" stop-color="#07090f"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="270" r="168" fill="rgba(40,55,40,.18)"/>
+  <circle cx="256" cy="256" r="168" fill="url(#body)"/>
+  <circle cx="256" cy="256" r="112" fill="#d5d8d5"/>
+  <circle cx="256" cy="256" r="92" fill="#2a2e30"/>
+  <circle cx="256" cy="256" r="68" fill="url(#glass)"/>
+  <circle cx="230" cy="230" r="18" fill="rgba(255,255,255,.55)"/>
+  <circle cx="256" cy="124" r="9" fill="#38d36b"/>
+</svg>

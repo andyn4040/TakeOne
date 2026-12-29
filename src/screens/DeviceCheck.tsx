@@ -5,6 +5,8 @@ import {
   TakeRecorder, type Take,
 } from '../lib/media';
 import { SpeechFollower, speechRecognitionAvailable } from '../lib/speech';
+import Icon from '../components/Icon';
+import NavBar from '../components/NavBar';
 
 /**
  * Stage 1 proof of concept: checks, on the actual phone, each platform
@@ -219,16 +221,17 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
   };
 
   return (
-    <main className="page night check">
-      <header className="bar">
-        <button className="icon-btn ghost" aria-label="Back" onClick={() => { cleanup.current(); go({ name: 'home' }); }}>‹</button>
-        <span className="label">Device check</span>
-        <span className="icon-btn" />
+    <main className="page check">
+      <header className="topbar">
+        <button className="round" aria-label="Back" onClick={() => { cleanup.current(); go({ name: 'home' }); }}><Icon name="back" /></button>
+        <span className="topbar-title">Device check</span>
+        <span className="round placeholder" />
       </header>
+      <h1 className="page-title">Device check</h1>
 
       <p className="muted">Checks what this phone and this way of opening TakeOne support. Run it once in Safari and once from the Home Screen icon: they can differ.</p>
 
-      <table className="env">
+      <div className="card"><table className="env">
         <tbody>
           {env.map((r) => (
             <tr key={r.label}>
@@ -238,7 +241,7 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
 
       <h2>Record + speech test</h2>
       <p className="muted small">Records from the front camera and runs speech recognition at the same time. Read this aloud, at your own pace, with a pause or two:</p>
@@ -287,6 +290,7 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
           <button className="wide" onClick={copy}>{copied ? 'Copied' : 'Copy full report'}</button>
         </>
       )}
+      <NavBar current="check" go={(r) => { cleanup.current(); go(r); }} />
     </main>
   );
 }

@@ -10,6 +10,7 @@ import { SpeechFollower, speechRecognitionAvailable, type RecognizerState } from
 import { getScript, type Script, type Settings } from '../lib/storage';
 import { SpeechTracker } from '../lib/tracker';
 import { useOnline } from '../lib/useOnline';
+import Icon from '../components/Icon';
 
 type Phase = 'starting' | 'preview' | 'countdown' | 'recording' | 'paused' | 'stopping' | 'error';
 type Status = 'Ready' | 'Listening' | 'Following' | 'Searching…' | 'Tracking paused' | 'Fixed speed' | 'Speech unavailable' | 'Speech error' | 'Tap to resume';
@@ -337,15 +338,15 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
       )}
 
       <div className="hud-top">
-        <button className="hud-btn" onClick={leave} aria-label="Close">✕</button>
+        <button className="hud-btn" onClick={leave} aria-label="Close"><Icon name="close" /></button>
         {live ? (
           <div className={'rec-timer' + (phase === 'paused' ? ' paused' : '')}>
             <span className="dot" />{formatDuration(elapsed)}
           </div>
         ) : <div />}
         <div className="hud-right">
-          {!live && <button className="hud-btn" onClick={flip} aria-label="Switch camera" disabled={phase !== 'preview'}>⟲</button>}
-          <button className="hud-btn" onClick={() => setPanel((p) => !p)} aria-label="Teleprompter settings">Aa</button>
+          {!live && <button className="hud-btn" onClick={flip} aria-label="Switch camera" disabled={phase !== 'preview'}><Icon name="flip" /></button>}
+          <button className="hud-btn" onClick={() => setPanel((p) => !p)} aria-label="Teleprompter settings"><Icon name="type" /></button>
         </div>
       </div>
 
@@ -379,13 +380,13 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
             {live ? status : settings.mode === 'speech' ? 'Follows your voice' : `Fixed · ${settings.wpm} wpm`}
             {live && status !== 'Tap to resume' && <span className="status-hint">{status === 'Speech error' ? 'tap to retry' : heldTracking ? 'tap to resume' : 'tap to hold'}</span>}
           </button>
-          {!online && settings.mode === 'speech' && <span className="pill warn">Offline</span>}
+          {!online && settings.mode === 'speech' && <span className="hud-pill warn">Offline</span>}
         </div>
         {(speechNote || (error && phase !== 'error')) && <p className="hud-note">{speechNote || error}</p>}
 
         <div className="controls">
-          <button className="ctl" onClick={() => jumpParagraph(-1)} aria-label="Previous paragraph">⏮</button>
-          <button className="ctl" onClick={() => jumpPhrase(-1)} aria-label="Back one phrase">◀</button>
+          <button className="ctl" onClick={() => jumpParagraph(-1)} aria-label="Previous paragraph"><Icon name="prevPara" /></button>
+          <button className="ctl" onClick={() => jumpPhrase(-1)} aria-label="Back one phrase"><Icon name="back" /></button>
           {live ? (
             <button className="shutter stop" onClick={() => finish()} aria-label="Stop recording"><span /></button>
           ) : (
@@ -394,8 +395,8 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
               <span />
             </button>
           )}
-          <button className="ctl" onClick={() => jumpPhrase(1)} aria-label="Forward one phrase">▶</button>
-          <button className="ctl" onClick={() => jumpParagraph(1)} aria-label="Next paragraph">⏭</button>
+          <button className="ctl" onClick={() => jumpPhrase(1)} aria-label="Forward one phrase"><Icon name="next" /></button>
+          <button className="ctl" onClick={() => jumpParagraph(1)} aria-label="Next paragraph"><Icon name="nextPara" /></button>
         </div>
         {live && recorderRef.current?.canPause && (
           <button className="pause-btn" onClick={togglePause}>{phase === 'paused' ? 'Resume recording' : 'Pause recording'}</button>

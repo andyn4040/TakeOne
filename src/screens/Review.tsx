@@ -5,6 +5,7 @@ import { googleConfigured, wasConnected } from '../lib/google';
 import { formatDuration, shareOrDownload, type Take } from '../lib/media';
 import type { Settings } from '../lib/storage';
 import { enqueueTake } from '../lib/uploads';
+import Icon from '../components/Icon';
 
 interface Props {
   take: Take;
@@ -56,39 +57,48 @@ export default function Review({ take, scriptId, note, settings, go }: Props) {
   };
 
   return (
-    <main className="page paper review">
-      <header className="bar">
-        <button className="icon-btn ghost" aria-label="Back to scripts" onClick={() => leave({ name: 'home' })}>‹</button>
-        <span className="label">Your take</span>
-        <span className="icon-btn" />
+    <main className="page review">
+      <header className="topbar">
+        <button className="round" aria-label="Back to scripts" onClick={() => leave({ name: 'home' })}><Icon name="back" /></button>
+        <span className="topbar-title">Your take</span>
+        <span className="round placeholder" />
       </header>
-
-      <dl className="specs centered">
-        <dt>Length</dt><dd>{formatDuration(take.durationMs)}</dd>
-        <dt>Size</dt><dd>{(take.blob.size / 1e6).toFixed(1)} MB</dd>
-      </dl>
 
       {note && <p className="notice">{note}</p>}
 
-      <video className="review-video" src={take.url} controls playsInline />
+      <section className="hero-card video-card">
+        <video className="review-video" src={take.url} controls playsInline />
+      </section>
+      <div className="facts">
+        <span><b>{formatDuration(take.durationMs)}</b> long</span>
+        <span><b>{(take.blob.size / 1e6).toFixed(1)} MB</b></span>
+      </div>
 
       {job && <UploadLine job={job} onGo={() => leave({ name: 'settings' })} />}
       {!job && driveReady && (
-        <button className="torn dark" onClick={upload}>Upload to {settings.drive.rootName}</button>
+        <div className="pill-row">
+          <button className="pill" onClick={upload}>Upload to {settings.drive.rootName}</button>
+          <button className="pill-circle" aria-label="Upload to Drive" onClick={upload}><Icon name="arrowUp" /></button>
+        </div>
       )}
       {!job && googleConfigured() && !driveReady && (
         <button className="link" onClick={() => leave({ name: 'settings' })}>Set up Google Drive to file takes automatically</button>
       )}
 
-      <button className={(job || driveReady) ? 'torn' : 'torn dark'} onClick={save} disabled={busy}>
-        {saved ? 'Save again' : 'Save to Photos'}
-      </button>
+      <div className="pill-row">
+        <button className={(job || driveReady) ? 'pill light' : 'pill'} onClick={save} disabled={busy}>
+          {saved ? 'Save again' : 'Save to Photos'}
+        </button>
+        <button className={(job || driveReady) ? 'pill-circle light' : 'pill-circle'} aria-label="Save to Photos" onClick={save} disabled={busy}>
+          <Icon name="arrowUp" />
+        </button>
+      </div>
       {saved === 'shared' && <p className="muted small center">If you picked “Save Video”, it’s in Photos.</p>}
       {saved === 'downloaded' && <p className="muted small center">Saved to Downloads (Files app). To get it into Photos: open it in Files, tap Share › Save Video.</p>}
 
-      <div className="row-links">
-        <button className="link-label" onClick={() => leave({ name: 'record', id: scriptId })}>Record another take</button>
-        <button className="link-label" onClick={() => leave({ name: 'edit', id: scriptId })}>Edit script</button>
+      <div className="row-btns">
+        <button className="soft" onClick={() => leave({ name: 'record', id: scriptId })}>Record another take</button>
+        <button className="soft" onClick={() => leave({ name: 'edit', id: scriptId })}>Edit script</button>
       </div>
     </main>
   );

@@ -2,6 +2,8 @@ import type { Route } from '../App';
 import SettingsForm from '../components/SettingsForm';
 import DriveSettings from '../components/DriveSettings';
 import { DEFAULT_SETTINGS, type Settings } from '../lib/storage';
+import Icon from '../components/Icon';
+import NavBar from '../components/NavBar';
 
 interface Props {
   settings: Settings;
@@ -11,26 +13,30 @@ interface Props {
 
 export default function SettingsScreen({ settings, setSettings, go }: Props) {
   return (
-    <main className="page night">
-      <header className="bar">
-        <button className="icon-btn ghost" aria-label="Back to scripts" onClick={() => go({ name: 'home' })}>‹</button>
-        <span className="label">Settings</span>
-        <button className="link-label" onClick={() => {
+    <main className="page settings">
+      <header className="topbar">
+        <button className="round" aria-label="Back to scripts" onClick={() => go({ name: 'home' })}><Icon name="back" /></button>
+        <span className="topbar-title">Settings</span>
+        <button className="soft small-btn" onClick={() => {
           if (confirm('Reset teleprompter and camera settings to the defaults? Presets and Drive stay as they are.')) {
             setSettings({ ...DEFAULT_SETTINGS, drive: settings.drive });
           }
         }}>Reset</button>
       </header>
 
-      <h2 className="section">Teleprompter</h2>
-      <SettingsForm settings={settings} onChange={setSettings} />
+      <h1 className="page-title">Settings</h1>
 
-      <h2 className="section">Google Drive</h2>
-      <DriveSettings settings={settings} onChange={setSettings} />
+      <section className="card">
+        <h2 className="card-name">Teleprompter</h2>
+        <SettingsForm settings={settings} onChange={setSettings} />
+      </section>
 
-      <button className="wide" onClick={() => go({ name: 'check' })}>Run device check</button>
+      <section className="card">
+        <h2 className="card-name">Google Drive</h2>
+        <DriveSettings settings={settings} onChange={setSettings} />
+      </section>
 
-      <section className="about">
+      <section className="card about">
         <h2>Privacy</h2>
         <p>Scripts and settings stay on this phone. TakeOne has no account, no analytics and no server: videos go only where you send them, through the share sheet or to the Google Drive folder you connect.</p>
         <p>Google Drive: TakeOne talks to Google directly from this phone. Its sign-in lasts about an hour and is stored only here; Disconnect removes it.</p>
@@ -38,6 +44,8 @@ export default function SettingsScreen({ settings, setSettings, go }: Props) {
         <h2>Offline</h2>
         <p>Once opened, TakeOne reopens without a connection, and scripts and recording work. Following your voice may need a connection.</p>
       </section>
+
+      <NavBar current="settings" go={go} />
     </main>
   );
 }
