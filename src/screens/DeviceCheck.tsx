@@ -133,6 +133,7 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
     setRunning(true);
 
     let raf = 0;
+    let silentFrom = -1;
     const meter = () => {
       analyser.getFloatTimeDomainData(buf);
       let sum = 0;
@@ -144,6 +145,12 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
       st.sum += rms; st.n++;
       if (st.speechStarted && rms < 0.0005) st.silentWhileSpeech++;
       const secs = (performance.now() - t0.current) / 1000;
+      // Log each stretch of dead-silent mic, to tell pauses from dropouts.
+      if (rms < 0.0005) { if (silentFrom < 0) silentFrom = secs; }
+      else if (silentFrom >= 0) {
+        if (secs - silentFrom >= 0.25) note(`mic dead-silent ${silentFrom.toFixed(1)}s–${secs.toFixed(1)}s`);
+        silentFrom = -1;
+      }
       setElapsed(secs);
       raf = requestAnimationFrame(meter);
     };
@@ -155,6 +162,7 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
       stopped = true;
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
+      if (silentFrom >= 0) note(`mic dead-silent ${silentFrom.toFixed(1)}s–end`);
       follower.stop();
       let result: Take | null = null;
       try {
