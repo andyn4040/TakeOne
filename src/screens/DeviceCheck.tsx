@@ -122,7 +122,7 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
 
     const rec = new TakeRecorder(stream);
     try {
-      rec.start((m) => note('recorder error: ' + m));
+      await rec.start((m) => note('recorder error: ' + m));
       note(`recording started (${pickRecorderType() || 'default type'})`);
     } catch (err) {
       note('recorder FAILED: ' + (err as Error).message);
@@ -219,11 +219,11 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
   };
 
   return (
-    <main className="page check">
-      <header className="top">
-        <button className="text-btn" onClick={() => { cleanup.current(); go({ name: 'home' }); }}>‹ Back</button>
-        <strong>Device check</strong>
-        <span />
+    <main className="page night check">
+      <header className="bar">
+        <button className="icon-btn ghost" aria-label="Back" onClick={() => { cleanup.current(); go({ name: 'home' }); }}>‹</button>
+        <span className="label">Device check</span>
+        <span className="icon-btn" />
       </header>
 
       <p className="muted">Checks what this phone and this way of opening TakeOne support. Run it once in Safari and once from the Home Screen icon: they can differ.</p>

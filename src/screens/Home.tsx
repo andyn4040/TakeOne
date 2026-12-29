@@ -3,6 +3,8 @@ import type { Route } from '../App';
 import { deleteScript, listScripts, type Script } from '../lib/storage';
 import { useOnline } from '../lib/useOnline';
 import Uploads from '../components/Uploads';
+import Mark from '../components/Mark';
+import { catalogNo, readTime, wordCount } from '../lib/text';
 
 export default function Home({ go }: { go: (r: Route) => void }) {
   const [scripts, setScripts] = useState<Script[] | null>(null);
@@ -19,63 +21,60 @@ export default function Home({ go }: { go: (r: Route) => void }) {
   };
 
   return (
-    <main className="page">
-      <header className="top">
-        <div>
-          <h1 className="brand">Take<span>One</span></h1>
-          <p className="tagline">Your camera. Your script. Your cadence.</p>
-        </div>
-        <button className="icon-btn" aria-label="Settings" onClick={() => go({ name: 'settings' })}>
-          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    <main className="page night home">
+      <header className="masthead">
+        <Mark />
+        <button className="icon-btn ghost" aria-label="Settings" onClick={() => go({ name: 'settings' })}>
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" strokeWidth="1.3" d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" strokeWidth="1.3"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" strokeWidth="1.3"/></svg>
         </button>
       </header>
+      <div className="hero">
+        <span className="label">Your scripts</span>
+        <h1 className="display">Ready when you are</h1>
+      </div>
 
       {!online && <p className="notice">Offline. Scripts and recording work; following your voice needs a connection.</p>}
       {error && <p className="notice err">{error}</p>}
 
       <Uploads onGo={() => go({ name: 'settings' })} />
 
-      <button className="primary wide" onClick={() => go({ name: 'edit' })}>New script</button>
-
       {scripts && scripts.length === 0 && (
         <div className="empty">
-          <p>No scripts yet.</p>
-          <p className="muted">Write or paste one, then record while the text follows your voice.</p>
+          <p className="display small-display">Nothing on the slate yet</p>
+          <p className="muted">Write or paste a script, then record while the words follow your voice.</p>
           <button className="link" onClick={() => go({ name: 'check' })}>First time on this phone? Run the device check.</button>
         </div>
       )}
 
       <ul className="script-list">
         {scripts?.map((s) => (
-          <li key={s.id}>
-            <button className="script-main" onClick={() => go({ name: 'record', id: s.id })}>
-              <strong>
-                {s.drive && <span className="catno">No. {String(s.drive.number).padStart(3, '0')}</span>}
-                {s.series && <span className="series">{s.series}</span>}
-                {s.title || 'Untitled'}
-              </strong>
-              <span className="muted clamp">{s.body.trim().slice(0, 140) || 'Empty script'}</span>
-              <span className="meta">{wordCount(s.body)} words, about {readMinutes(s.body)} to read. Edited {new Date(s.updatedAt).toLocaleDateString()}.</span>
-            </button>
-            <div className="script-actions">
-              <button onClick={() => go({ name: 'record', id: s.id })} className="rec-chip" aria-label="Record">
-                <span className="dot" /> Record
-              </button>
-              <button onClick={() => go({ name: 'edit', id: s.id })}>Edit</button>
-              <button onClick={() => remove(s)} className="danger">Delete</button>
+          <li key={s.id} className="note-card">
+            <div className="note-top">
+              <span className="label">{s.drive ? catalogNo(s.drive.number) : 'Draft'}</span>
+              {s.series && <span className="label">{s.series}</span>}
             </div>
+            <button className="script-main" onClick={() => go({ name: 'edit', id: s.id })}>
+              <strong className="display">{s.title || 'Untitled'}</strong>
+              <span className="clamp">{s.body.trim().slice(0, 160) || 'Empty script'}</span>
+            </button>
+            <dl className="specs">
+              <dt>Words</dt><dd>{wordCount(s.body)}</dd>
+              <dt>Read time</dt><dd>{readTime(s.body)}</dd>
+            </dl>
+            <div className="note-actions">
+              <button className="link-label" onClick={() => go({ name: 'edit', id: s.id })}>Edit</button>
+              <button className="link-label danger" onClick={() => remove(s)}>Delete</button>
+            </div>
+            <button className="seal" aria-label={`Record ${s.title || 'script'}`} onClick={() => go({ name: 'record', id: s.id })}>
+              <span className="seal-dot" />
+            </button>
           </li>
         ))}
       </ul>
+
+      <div className="dock">
+        <button className="torn" onClick={() => go({ name: 'edit' })}>New script</button>
+      </div>
     </main>
   );
-}
-
-function wordCount(text: string): number {
-  return text.split(/\s+/).filter(Boolean).length;
-}
-
-function readMinutes(text: string): string {
-  const secs = Math.round((wordCount(text) / 150) * 60);
-  return secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, '0')}s`;
 }

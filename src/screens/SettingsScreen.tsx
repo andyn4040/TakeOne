@@ -11,11 +11,15 @@ interface Props {
 
 export default function SettingsScreen({ settings, setSettings, go }: Props) {
   return (
-    <main className="page">
-      <header className="top">
-        <button className="text-btn" onClick={() => go({ name: 'home' })}>‹ Scripts</button>
-        <strong>Settings</strong>
-        <button className="text-btn" onClick={() => setSettings({ ...DEFAULT_SETTINGS })}>Reset</button>
+    <main className="page night">
+      <header className="bar">
+        <button className="icon-btn ghost" aria-label="Back to scripts" onClick={() => go({ name: 'home' })}>‹</button>
+        <span className="label">Settings</span>
+        <button className="link-label" onClick={() => {
+          if (confirm('Reset teleprompter and camera settings to the defaults? Presets and Drive stay as they are.')) {
+            setSettings({ ...DEFAULT_SETTINGS, drive: settings.drive });
+          }
+        }}>Reset</button>
       </header>
 
       <h2 className="section">Teleprompter</h2>

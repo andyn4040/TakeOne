@@ -56,12 +56,17 @@ export default function Review({ take, scriptId, note, settings, go }: Props) {
   };
 
   return (
-    <main className="page review">
-      <header className="top">
-        <button className="text-btn" onClick={() => leave({ name: 'home' })}>‹ Scripts</button>
-        <span className="muted small mono">{formatDuration(take.durationMs)}, {(take.blob.size / 1e6).toFixed(1)} MB</span>
-        <span />
+    <main className="page paper review">
+      <header className="bar">
+        <button className="icon-btn ghost" aria-label="Back to scripts" onClick={() => leave({ name: 'home' })}>‹</button>
+        <span className="label">Your take</span>
+        <span className="icon-btn" />
       </header>
+
+      <dl className="specs centered">
+        <dt>Length</dt><dd>{formatDuration(take.durationMs)}</dd>
+        <dt>Size</dt><dd>{(take.blob.size / 1e6).toFixed(1)} MB</dd>
+      </dl>
 
       {note && <p className="notice">{note}</p>}
 
@@ -69,21 +74,21 @@ export default function Review({ take, scriptId, note, settings, go }: Props) {
 
       {job && <UploadLine job={job} onGo={() => leave({ name: 'settings' })} />}
       {!job && driveReady && (
-        <button className="primary wide" onClick={upload}>Upload to {settings.drive.rootName}</button>
+        <button className="torn dark" onClick={upload}>Upload to {settings.drive.rootName}</button>
       )}
       {!job && googleConfigured() && !driveReady && (
         <button className="link" onClick={() => leave({ name: 'settings' })}>Set up Google Drive to file takes automatically</button>
       )}
 
-      <button className={(job || driveReady) ? 'wide' : 'primary wide'} onClick={save} disabled={busy}>
+      <button className={(job || driveReady) ? 'torn' : 'torn dark'} onClick={save} disabled={busy}>
         {saved ? 'Save again' : 'Save to Photos'}
       </button>
       {saved === 'shared' && <p className="muted small center">If you picked “Save Video”, it’s in Photos.</p>}
       {saved === 'downloaded' && <p className="muted small center">Saved to Downloads (Files app). To get it into Photos: open it in Files, tap Share › Save Video.</p>}
 
-      <div className="row-btns">
-        <button onClick={() => leave({ name: 'record', id: scriptId })}>Record another take</button>
-        <button onClick={() => leave({ name: 'edit', id: scriptId })}>Edit script</button>
+      <div className="row-links">
+        <button className="link-label" onClick={() => leave({ name: 'record', id: scriptId })}>Record another take</button>
+        <button className="link-label" onClick={() => leave({ name: 'edit', id: scriptId })}>Edit script</button>
       </div>
     </main>
   );

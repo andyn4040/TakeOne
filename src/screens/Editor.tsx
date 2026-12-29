@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Route } from '../App';
 import { deleteScript, getScript, newScript, saveScript, type Script } from '../lib/storage';
+import { catalogNo, readTime, wordCount } from '../lib/text';
 
 export default function Editor({ id, go }: { id?: string; go: (r: Route) => void }) {
   const [script, setScript] = useState<Script | null>(null);
@@ -63,29 +64,34 @@ export default function Editor({ id, go }: { id?: string; go: (r: Route) => void
   };
 
   return (
-    <main className="page editor">
-      <header className="top">
-        <button className="text-btn" onClick={back}>‹ Scripts</button>
-        <span className="muted small">{dirty ? 'Editing…' : saved ? 'Saved' : ''}</span>
-        <button className="text-btn" onClick={() => persist()} disabled={!dirty}>Save</button>
+    <main className="page paper editor">
+      <header className="bar">
+        <button className="icon-btn ghost" aria-label="Back to scripts" onClick={back}>‹</button>
+        <span className="label">{dirty ? 'Editing' : saved ? 'Saved' : 'Script'}</span>
+        <button className="link-label" onClick={() => persist()} disabled={!dirty}>Save</button>
       </header>
 
-      <input className="title-input" placeholder="Script title" value={script.title}
+      <input className="title-input display" placeholder="Title" value={script.title}
         onChange={(e) => update({ title: e.target.value })} />
-      <div className="meta-row">
-        <input className="series-input" placeholder="Series (optional)" value={script.series ?? ''}
-          onChange={(e) => update({ series: e.target.value })} />
-        {script.drive && <span className="catno" title={script.drive.name}>No. {String(script.drive.number).padStart(3, '0')}</span>}
+
+      <dl className="specs centered">
+        <dt>Series</dt>
+        <dd><input className="series-input" placeholder="optional" value={script.series ?? ''}
+          onChange={(e) => update({ series: e.target.value })} /></dd>
+        <dt>Words</dt><dd>{wordCount(script.body)}</dd>
+        <dt>Read time</dt><dd>{readTime(script.body)}</dd>
+        {script.drive && <><dt>Catalog</dt><dd title={script.drive.name}>{catalogNo(script.drive.number)}</dd></>}
+      </dl>
+
+      <div className="note-card sheet-card">
+        <textarea className="body-input" placeholder={'Write or paste your script.\n\nBlank lines start a new paragraph.'}
+          value={script.body} onChange={(e) => update({ body: e.target.value })} />
       </div>
-      <textarea className="body-input" placeholder={'Write or paste your script.\n\nBlank lines start a new paragraph.'}
-        value={script.body} onChange={(e) => update({ body: e.target.value })} />
 
       <div className="editor-bar">
-        <button onClick={paste}>Paste</button>
-        {exists.current && <button className="danger" onClick={remove}>Delete</button>}
-        <button className="primary" onClick={record} disabled={!script.body.trim()}>
-          <span className="dot" /> Record
-        </button>
+        <button className="link-label" onClick={paste}>Paste</button>
+        {exists.current && <button className="link-label danger" onClick={remove}>Delete</button>}
+        <button className="torn dark" onClick={record} disabled={!script.body.trim()}>Record</button>
       </div>
     </main>
   );

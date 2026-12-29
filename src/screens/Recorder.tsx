@@ -211,13 +211,13 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
   }, [settings.mode, settings.wpm, phase, model]);
 
   // ---- recording
-  const beginRecording = useCallback(() => {
+  const beginRecording = useCallback(async () => {
     const stream = streamRef.current;
     if (!stream) return;
     try {
       const mirror = facing === 'user' && settings.mirrorRecording ? videoRef.current ?? undefined : undefined;
       const rec = new TakeRecorder(stream, mirror);
-      rec.start((msg) => setError(msg));
+      await rec.start((msg) => setError(msg));
       recorderRef.current = rec;
       setPhaseBoth('recording');
       // Listening began at the tap; only words from here on move the script.

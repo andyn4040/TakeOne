@@ -96,7 +96,7 @@ export default function DriveSettings({ settings, onChange }: Props) {
         </button>
       </details>
 
-      <div className="example">
+      <div className="example note-card">
         <div className="muted small">Example</div>
         <code>{d.rootName || 'Folder'}/</code>
         <code>  {renderName(d.projectPattern, { ...sample, num: 12 })}/</code>
