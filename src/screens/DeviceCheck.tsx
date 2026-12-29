@@ -71,12 +71,31 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
     setTake(null); setSummary([]); setLog([]); setTranscript(''); setElapsed(0);
     stats.current = { peak: 0, sum: 0, n: 0, silentWhileSpeech: 0, words: 0, firstWordMs: 0, speechStarted: 0, audioMutes: 0 };
     t0.current = performance.now();
+    const follower = new SpeechFollower({
+      onWords: (words, raw) => {
+        if (!stats.current.firstWordMs && words.length) {
+          stats.current.firstWordMs = performance.now() - t0.current;
+          note('first words recognized');
+        }
+        stats.current.words = words.length;
+        setTranscript(raw);
+      },
+      onState: (s, d) => {
+        note(`speech: ${s}${d ? ' — ' + d : ''}`);
+        if (s === 'listening' && !stats.current.speechStarted) stats.current.speechStarted = performance.now();
+      },
+    });
+    // Started first, synchronously inside the tap: iOS refuses speech
+    // recognition that isn't started by a user gesture.
+    follower.start();
+    note('speech recognition requested (inside the tap)');
     let stream: MediaStream;
     try {
       stream = await openCamera('user', true);
       note('camera + mic granted');
     } catch (err) {
       note('camera/mic FAILED: ' + describeMediaError(err));
+      follower.stop();
       return;
     }
     const v = videoRef.current!;
@@ -109,21 +128,6 @@ export default function DeviceCheck({ go }: { go: (r: Route) => void }) {
       note('recorder FAILED: ' + (err as Error).message);
     }
 
-    const follower = new SpeechFollower({
-      onWords: (words, raw) => {
-        if (!stats.current.firstWordMs && words.length) {
-          stats.current.firstWordMs = performance.now() - t0.current;
-          note('first words recognized');
-        }
-        stats.current.words = words.length;
-        setTranscript(raw);
-      },
-      onState: (s, d) => {
-        note(`speech: ${s}${d ? ' — ' + d : ''}`);
-        if (s === 'listening' && !stats.current.speechStarted) stats.current.speechStarted = performance.now();
-      },
-    });
-    follower.start();
 
     const release = await keepAwake();
     setRunning(true);

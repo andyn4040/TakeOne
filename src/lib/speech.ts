@@ -10,7 +10,7 @@ import { normalizeSpoken } from './normalize';
  * may be sent to Apple for processing. TakeOne itself sends nothing anywhere.
  */
 
-export type RecognizerState = 'idle' | 'listening' | 'error' | 'unavailable';
+export type RecognizerState = 'idle' | 'listening' | 'error' | 'unavailable' | 'needs-tap';
 
 export interface RecognizerCallbacks {
   /** Every word heard this take (earlier sessions + current interim), normalized. */
@@ -58,6 +58,7 @@ export class SpeechFollower {
   private sessionText = '';
   private restartTimer = 0;
   private failures = 0;
+  private everListened = false;
 
   constructor(private readonly cb: RecognizerCallbacks, private readonly lang = 'en-US') {}
 
@@ -76,6 +77,19 @@ export class SpeechFollower {
     this.committedText = '';
     this.session = [];
     this.sessionText = '';
+    this.failures = 0;
+    this.everListened = false;
+    this.open();
+  }
+
+  /**
+   * Restarts after Safari refused an automatic restart. Call it from a tap:
+   * iOS only lets speech recognition start in response to a user gesture.
+   * Words already heard are kept.
+   */
+  resume(): void {
+    if (!getCtor() || this.wanted) return;
+    this.wanted = true;
     this.failures = 0;
     this.open();
   }
@@ -101,9 +115,10 @@ export class SpeechFollower {
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
-    rec.onstart = () => this.cb.onState('listening');
+    rec.onstart = () => { this.everListened = true; this.cb.onState('listening'); };
     rec.onresult = (e) => {
       this.failures = 0;
+      this.everListened = true;
       let text = '';
       for (let i = 0; i < e.results.length; i++) text += ' ' + e.results[i][0].transcript;
       this.sessionText = text.trim();
@@ -113,9 +128,15 @@ export class SpeechFollower {
     rec.onerror = (e) => {
       if (FATAL.has(e.error)) {
         this.wanted = false;
-        this.cb.onState('error', e.error === 'not-allowed'
-          ? 'Speech recognition was not allowed. Check Settings › Safari › Microphone and Speech Recognition.'
-          : `Speech recognition stopped: ${e.error}`);
+        if (this.everListened && e.error !== 'language-not-supported') {
+          // It worked earlier, so this is Safari refusing a restart that wasn't started by a tap.
+          this.cb.onState('needs-tap', 'Following stopped. Tap the status to resume.');
+          return;
+        }
+        this.cb.onState('error', e.error === 'language-not-supported'
+          ? 'Speech recognition doesn’t support this language. Change it in Settings.'
+          : 'Safari isn’t allowed to use speech recognition. On iPhone, turn on Settings › General › Keyboard › Enable Dictation, and allow Microphone for Safari (Settings › Apps › Safari). Then try again.'
+            + ` (${e.error})`);
         return;
       }
       if (e.error === 'network') this.cb.onState('error', 'Speech recognition needs a connection (network error). Retrying…');

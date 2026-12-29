@@ -12,7 +12,7 @@ import { SpeechTracker } from '../lib/tracker';
 import { useOnline } from '../lib/useOnline';
 
 type Phase = 'starting' | 'preview' | 'countdown' | 'recording' | 'paused' | 'stopping' | 'error';
-type Status = 'Ready' | 'Listening' | 'Following' | 'Searching…' | 'Tracking paused' | 'Fixed speed' | 'Speech unavailable' | 'Speech error';
+type Status = 'Ready' | 'Listening' | 'Following' | 'Searching…' | 'Tracking paused' | 'Fixed speed' | 'Speech unavailable' | 'Speech error' | 'Tap to resume';
 
 interface Props {
   scriptId: string;
@@ -132,7 +132,8 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
     const follower = new SpeechFollower({
       onWords: (words) => {
         const t = trackerRef.current;
-        if (!t || heldRef.current) return;
+        // Listening starts on the Record tap (iOS requires that); words said during the countdown don't count.
+        if (!t || heldRef.current || phaseRef.current !== 'recording') return;
         const r = t.update(words);
         if (r.confirmed) lastConfirm.current = performance.now();
         if (r.moved) setPosition(t.position);
@@ -141,6 +142,7 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
       onState: (state: RecognizerState, detail?: string) => {
         if (state === 'listening') { setSpeechNote(''); if (!heldRef.current) setStatus('Listening'); }
         if (state === 'error') { setStatus('Speech error'); setSpeechNote(detail ?? ''); }
+        if (state === 'needs-tap') { setStatus('Tap to resume'); setSpeechNote(detail ?? ''); }
         if (state === 'unavailable') { setStatus('Speech unavailable'); setSpeechNote(detail ?? ''); }
       },
     }, settings.lang);
@@ -174,6 +176,13 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
       moveTo(trackerRef.current?.position ?? 0);
       setStatus(settings.mode === 'speech' ? 'Listening' : 'Fixed speed');
     }
+  };
+
+  /** The status pill: holds/resumes tracking, or restarts listening (from this tap) after Safari stopped it. */
+  const onStatusTap = () => {
+    if (status === 'Tap to resume') { followerRef.current?.resume(); return; }
+    if (status === 'Speech error') { stopFollowing(); startFollowing(); return; }
+    toggleHold();
   };
 
   // ---- fixed-speed mode
@@ -210,15 +219,20 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
       rec.start((msg) => setError(msg));
       recorderRef.current = rec;
       setPhaseBoth('recording');
-      startFollowing();
+      // Listening began at the tap; only words from here on move the script.
+      const t = trackerRef.current;
+      if (t) t.setPosition(t.position, followerRef.current?.heardLength ?? 0);
     } catch (err) {
+      stopFollowing();
       setError(describeMediaError(err));
       setPhaseBoth('preview');
     }
-  }, [startFollowing]);
+  }, [stopFollowing]);
 
   const startCountdown = () => {
     setPanel(false);
+    // Must run inside this tap: iOS Safari refuses speech recognition that isn't started by a user gesture.
+    startFollowing();
     if (!settings.countdown) { beginRecording(); return; }
     setPhaseBoth('countdown');
     let n = settings.countdown;
@@ -359,10 +373,10 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
 
       <div className="hud-bottom">
         <div className="status-row">
-          <button className={'status ' + statusClass(status)} onClick={live ? toggleHold : undefined}>
+          <button className={'status ' + statusClass(status)} onClick={live ? onStatusTap : undefined}>
             <span className="status-dot" />
             {live ? status : settings.mode === 'speech' ? 'Follows your voice' : `Fixed · ${settings.wpm} wpm`}
-            {live && <span className="status-hint">{heldTracking ? 'tap to resume' : 'tap to hold'}</span>}
+            {live && status !== 'Tap to resume' && <span className="status-hint">{status === 'Speech error' ? 'tap to retry' : heldTracking ? 'tap to resume' : 'tap to hold'}</span>}
           </button>
           {!online && settings.mode === 'speech' && <span className="pill warn">Offline</span>}
         </div>
@@ -374,7 +388,7 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
           {live ? (
             <button className="shutter stop" onClick={() => finish()} aria-label="Stop recording"><span /></button>
           ) : (
-            <button className="shutter" onClick={phase === 'countdown' ? () => setPhaseBoth('preview') : startCountdown}
+            <button className="shutter" onClick={phase === 'countdown' ? () => { stopFollowing(); setPhaseBoth('preview'); } : startCountdown}
               disabled={phase !== 'preview' && phase !== 'countdown'} aria-label={phase === 'countdown' ? 'Cancel countdown' : 'Record'}>
               <span />
             </button>
@@ -394,7 +408,7 @@ function statusClass(s: Status): string {
   switch (s) {
     case 'Following': return 'ok';
     case 'Listening': case 'Fixed speed': case 'Ready': return 'idle';
-    case 'Searching…': case 'Tracking paused': return 'warn';
+    case 'Searching…': case 'Tracking paused': case 'Tap to resume': return 'warn';
     default: return 'bad';
   }
 }
