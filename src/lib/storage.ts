@@ -105,3 +105,49 @@ export function loadSettings(): Settings {
 export function saveSettings(s: Settings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
 }
+
+// ---- teleprompter presets: named snapshots of the look/scroll settings
+
+/** The settings a preset captures (not camera, countdown, language). */
+export const PRESET_KEYS = [
+  'fontSize', 'textColor', 'overlayOpacity', 'textWidth', 'textShift', 'guideOffset', 'windowHeight',
+  'highlight', 'mode', 'wpm',
+] as const satisfies readonly (keyof Settings)[];
+
+export type PresetValues = Pick<Settings, (typeof PRESET_KEYS)[number]>;
+
+export interface Preset {
+  id: string;
+  name: string;
+  values: PresetValues;
+}
+
+const PRESETS_KEY = 'takeone.presets';
+
+export function loadPresets(): Preset[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(PRESETS_KEY) ?? '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePresets(list: Preset[]): void {
+  localStorage.setItem(PRESETS_KEY, JSON.stringify(list));
+}
+
+export function presetValues(s: Settings): PresetValues {
+  const out = {} as Record<string, unknown>;
+  for (const k of PRESET_KEYS) out[k] = s[k];
+  return out as PresetValues;
+}
+
+/** Applies a preset; settings it predates (added later) keep their current value. */
+export function applyPreset(s: Settings, p: Preset): Settings {
+  return { ...s, ...p.values };
+}
+
+export function matchingPreset(s: Settings, list: Preset[]): Preset | undefined {
+  return list.find((p) => PRESET_KEYS.every((k) => p.values[k] === undefined || p.values[k] === s[k]));
+}

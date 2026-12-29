@@ -83,6 +83,16 @@ button.text-btn { color: var(--text); font-weight: 500; }
 .seg { display: flex; flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
 .seg button { flex: 1; border: none; background: none; padding: 8px 4px; border-radius: 8px; font-size: 14px; }
 .seg button.on { background: #3a3a3f; }
+.presets { display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.preset-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+.chip { flex: 0 0 auto; padding: 8px 14px; border-radius: 18px; font-size: 14px; white-space: nowrap; }
+.chip.on { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.chip.add { color: var(--muted); border-style: dashed; }
+.preset-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.preset-list li { display: flex; align-items: center; gap: 6px; }
+.preset-list li span { flex: 1; font-size: 15px; }
+.preset-list li span.on::after { content: ' · active'; color: var(--muted); font-size: 13px; }
+.preset-list button { padding: 6px 10px; font-size: 13px; border-radius: 9px; }
 .swatches { display: flex; gap: 10px; }
 .swatch { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
 .swatch.on { border-color: var(--rec); }

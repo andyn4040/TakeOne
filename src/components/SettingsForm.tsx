@@ -1,4 +1,5 @@
 import type { Settings } from '../lib/storage';
+import Presets from './Presets';
 
 interface Props {
   settings: Settings;
@@ -14,6 +15,7 @@ export default function SettingsForm({ settings: s, onChange, compact }: Props) 
 
   return (
     <div className="settings-form">
+      <Presets settings={s} onChange={onChange} manage={!compact} />
       <label className="row">
         <span>Text size</span>
         <input type="range" min={14} max={120} value={s.fontSize} onChange={(e) => set('fontSize', +e.target.value)} />
