@@ -1,6 +1,7 @@
 import type { Route } from '../App';
 import SettingsForm from '../components/SettingsForm';
 import DriveSettings from '../components/DriveSettings';
+import SeriesSettings from '../components/SeriesSettings';
 import { DEFAULT_SETTINGS, type Settings } from '../lib/storage';
 import Icon from '../components/Icon';
 import NavBar from '../components/NavBar';
@@ -34,6 +35,11 @@ export default function SettingsScreen({ settings, setSettings, go }: Props) {
       <section className="card">
         <h2 className="card-name">Google Drive</h2>
         <DriveSettings settings={settings} onChange={setSettings} />
+      </section>
+
+      <section className="card">
+        <h2 className="card-name">Series</h2>
+        <SeriesSettings settings={settings} onChange={setSettings} />
       </section>
 
       <section className="card about">

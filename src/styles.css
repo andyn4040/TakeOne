@@ -143,7 +143,14 @@ button.link { color: var(--muted); text-decoration: underline; text-underline-of
   font-size: 36px; line-height: 1.08; font-weight: 600; letter-spacing: -.02em;
 }
 .title-input::placeholder, .series-input::placeholder { color: #a3a7a4; }
-.series-input { background: none; border: none; outline: none; padding: 0 4px; font-size: 16px; color: var(--muted); }
+.series-select { position: relative; align-self: flex-start; }
+.series-select select {
+  appearance: none; -webkit-appearance: none; border: none; outline: none; font: inherit; font-size: 15px;
+  background: var(--surface); color: var(--text); border-radius: 999px; padding: 10px 38px 10px 16px;
+}
+.series-select select:focus-visible { box-shadow: 0 0 0 2px var(--charcoal); }
+.series-select svg { position: absolute; right: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%) rotate(90deg); pointer-events: none; color: var(--muted); }
+.folder-line { margin: 0; padding: 0 4px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .editor .facts { padding: 0 4px; }
 .sheet-card { flex: 1; display: flex; padding: 8px; }
 .body-input {
@@ -325,3 +332,11 @@ blockquote { margin: 0; padding: 18px 20px; background: var(--surface); border-r
   max-height: 46vh; overflow: auto; /* leave the text visible while adjusting */
 }
 .error-sheet p { margin: 0 0 12px; }
+
+.num-input {
+  min-width: 0; border: none; outline: none; font: inherit; font-size: 15px; text-align: right;
+  background: var(--raised); border-radius: 14px; padding: 9px 12px;
+}
+.num-input:focus-visible { box-shadow: 0 0 0 2px var(--charcoal); }
+.series-settings { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.series-settings .preset-list { align-self: stretch; }

@@ -57,7 +57,7 @@ export default function App() {
     case 'home':
       return <Home go={setRoute} />;
     case 'edit':
-      return <Editor id={route.id} go={setRoute} />;
+      return <Editor id={route.id} settings={settings} setSettings={setSettings} go={setRoute} />;
     case 'record':
       return <Recorder scriptId={route.id} settings={settings} setSettings={setSettings} go={setRoute} />;
     case 'review':

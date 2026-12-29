@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Route } from '../App';
-import { deleteScript, getScript, newScript, saveScript, type Script } from '../lib/storage';
+import { deleteScript, getScript, newScript, saveScript, type Script, type Settings } from '../lib/storage';
+import { renderName } from '../lib/drive';
 import { catalogNo, readTime, wordCount } from '../lib/text';
 import Icon from '../components/Icon';
 
-export default function Editor({ id, go }: { id?: string; go: (r: Route) => void }) {
+interface Props {
+  id?: string;
+  settings: Settings;
+  setSettings: (s: Settings) => void;
+  go: (r: Route) => void;
+}
+
+const NEW_SERIES = '\u0000new';
+
+export default function Editor({ id, settings, setSettings, go }: Props) {
   const [script, setScript] = useState<Script | null>(null);
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -55,6 +65,28 @@ export default function Editor({ id, go }: { id?: string; go: (r: Route) => void
     go({ name: 'home' });
   };
 
+  const d = settings.drive;
+  const current = script.series?.trim() ?? '';
+  const seriesOptions = current && !d.series.includes(current) ? [...d.series, current] : d.series;
+
+  const pickSeries = (value: string) => {
+    if (value !== NEW_SERIES) { update({ series: value || undefined }); return; }
+    const name = prompt('New series name')?.trim();
+    if (!name) return;
+    if (!d.series.includes(name)) setSettings({ ...settings, drive: { ...d, series: [...d.series, name] } });
+    update({ series: name });
+  };
+
+  // What the Drive folder is (or will be) called. The number is only known
+  // once the first take uploads, so a new project shows ### in its place.
+  let folderLine = '';
+  if (script.drive) {
+    folderLine = `Drive folder: ${script.drive.name}`;
+  } else if (d.rootId) {
+    const zero = renderName(d.projectPattern, { num: 0, digits: d.digits, series: script.series, title: script.title.trim() || 'Title' });
+    folderLine = `Drive folder: ${zero.replace('0'.repeat(d.digits), '#'.repeat(d.digits))}`;
+  }
+
   const paste = async () => {
     try {
       const text = await navigator.clipboard.readText();
@@ -74,8 +106,15 @@ export default function Editor({ id, go }: { id?: string; go: (r: Route) => void
 
       <input className="title-input" placeholder="Title" value={script.title}
         onChange={(e) => update({ title: e.target.value })} />
-      <input className="series-input" placeholder="Series (optional)" value={script.series ?? ''}
-        onChange={(e) => update({ series: e.target.value })} />
+      <div className="series-select">
+        <select aria-label="Series" value={script.series ?? ''} onChange={(e) => pickSeries(e.target.value)}>
+          <option value="">No series</option>
+          {seriesOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+          <option value={NEW_SERIES}>New series…</option>
+        </select>
+        <Icon name="next" />
+      </div>
+      {folderLine && <p className="folder-line">{folderLine}</p>}
       <div className="facts">
         <span><b>{wordCount(script.body)}</b> words</span>
         <span><b>{readTime(script.body)}</b> to read</span>

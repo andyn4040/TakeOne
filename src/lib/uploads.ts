@@ -231,7 +231,8 @@ async function prepareTarget(job: UploadJob, cfg: ReturnType<typeof loadSettings
       project = { id: match.id, name: match.name, number: leadingNumber(match.name)! };
     } else {
       const highest = folders.reduce((m, f) => Math.max(m, leadingNumber(f.name) ?? 0), 0);
-      const number = highest + 1;
+      // The floor lets numbering continue from folders kept somewhere else.
+      const number = Math.max(highest + 1, cfg.nextNumber || 0);
       const name = renderName(cfg.projectPattern, { num: number, digits: cfg.digits, series, title });
       const created = await createFolder(name, cfg.rootId);
       project = { id: created.id, name: created.name, number };

@@ -64,6 +64,13 @@ export default function DriveSettings({ settings, onChange }: Props) {
       </div>
 
       <label className="row">
+        <span>Next number</span>
+        <input className="grow num-input" type="number" inputMode="numeric" min={1} placeholder="Auto"
+          value={d.nextNumber || ''} onChange={(e) => set({ nextNumber: Math.max(0, Math.floor(+e.target.value || 0)) })} />
+      </label>
+      <p className="muted small">The next new project gets this number, or the number after the highest folder in {d.rootName ? `“${d.rootName}”` : 'the folder'}, whichever is higher. Leave it on Auto if all your project folders are there.</p>
+
+      <label className="row">
         <span>Upload takes automatically</span>
         <input type="checkbox" checked={d.autoUpload} onChange={(e) => set({ autoUpload: e.target.checked })} />
       </label>
@@ -91,7 +98,7 @@ export default function DriveSettings({ settings, onChange }: Props) {
           <input type="number" min={1} max={6} value={d.digits} onChange={(e) => set({ digits: Math.min(6, Math.max(1, +e.target.value || 3)) })} />
         </label>
         <p className="muted small">Tokens: {'{num} {series} {title} {take} {date}'}. Empty ones (like a missing series) drop out with their brackets.</p>
-        <button className="link" onClick={() => set({ ...DEFAULT_DRIVE, rootId: d.rootId, rootName: d.rootName, autoUpload: d.autoUpload })}>
+        <button className="link" onClick={() => set({ ...DEFAULT_DRIVE, rootId: d.rootId, rootName: d.rootName, autoUpload: d.autoUpload, series: d.series, nextNumber: d.nextNumber })}>
           Reset naming to defaults
         </button>
       </details>
@@ -104,7 +111,7 @@ export default function DriveSettings({ settings, onChange }: Props) {
         {d.exportsFolder.trim() && <code>    {d.exportsFolder}/</code>}
         <code>  {renderName(d.projectPattern, { num: 13, digits: d.digits, title: 'No series' })}/</code>
       </div>
-      <p className="muted small">New projects take the next number after the highest already in the folder. A folder you already made with the same title is reused.</p>
+      <p className="muted small">A folder you already made with the same series and title is reused, number and all.</p>
 
       {picking && (
         <FolderPicker onClose={() => setPicking(false)} onNeedsSignIn={needsSignIn}

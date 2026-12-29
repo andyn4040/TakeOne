@@ -54,6 +54,14 @@ export async function saveScript(script: Script): Promise<Script> {
   return saved;
 }
 
+/** Moves every script in series `from` to `to` (undefined = no series), without reordering them. */
+export async function renameSeries(from: string, to: string | undefined): Promise<void> {
+  const all = await tx<Script[]>('readonly', (s) => s.getAll() as IDBRequest<Script[]>);
+  for (const script of all.filter((x) => x.series === from)) {
+    await tx('readwrite', (s) => s.put({ ...script, series: to }));
+  }
+}
+
 export async function deleteScript(id: string): Promise<void> {
   await tx('readwrite', (s) => s.delete(id));
 }
@@ -98,6 +106,10 @@ export interface DriveSettings {
   clipPattern: string;
   /** Upload every take as soon as it's recorded. */
   autoUpload: boolean;
+  /** Series names offered in the editor's dropdown. */
+  series: string[];
+  /** Lowest number for the next new project folder (0 = just follow the folder). */
+  nextNumber: number;
 }
 
 export const DEFAULT_DRIVE: DriveSettings = {
@@ -109,6 +121,8 @@ export const DEFAULT_DRIVE: DriveSettings = {
   digits: 3,
   clipPattern: '{num} - {title} - Take {take}',
   autoUpload: true,
+  series: [],
+  nextNumber: 0,
 };
 
 export const DEFAULT_SETTINGS: Settings = {
