@@ -68,14 +68,53 @@ export interface Take {
  * MediaRecorder wrapper. Chunks are collected every second so a long take
  * isn't one giant buffer flushed at the end.
  */
+/**
+ * A copy of the camera stream with the picture flipped left-right, drawn
+ * frame by frame from a playing <video> onto a canvas. Used to save
+ * front-camera takes the way they looked in the (mirrored) preview.
+ */
+export function mirroredStream(source: MediaStream, video: HTMLVideoElement): { stream: MediaStream; stop: () => void } {
+  const canvas = document.createElement('canvas');
+  const settings = source.getVideoTracks()[0]?.getSettings() ?? {};
+  canvas.width = video.videoWidth || settings.width || 1080;
+  canvas.height = video.videoHeight || settings.height || 1920;
+  const ctx = canvas.getContext('2d', { alpha: false })!;
+  let stopped = false;
+  const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
+  const draw = () => {
+    if (stopped) return;
+    if (video.videoWidth && (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight)) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+    }
+    ctx.setTransform(-1, 0, 0, 1, canvas.width, 0);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw);
+    else requestAnimationFrame(draw);
+  };
+  draw();
+  const fps = source.getVideoTracks()[0]?.getSettings().frameRate ?? 30;
+  const canvasStream = canvas.captureStream(fps);
+  const stream = new MediaStream([...canvasStream.getVideoTracks(), ...source.getAudioTracks()]);
+  return {
+    stream,
+    stop: () => {
+      stopped = true;
+      canvasStream.getVideoTracks().forEach((t) => t.stop());
+    },
+  };
+}
+
 export class TakeRecorder {
   private rec: MediaRecorder | null = null;
+  private mirror: { stream: MediaStream; stop: () => void } | null = null;
   private chunks: Blob[] = [];
   private startedAt = 0;
   private pausedAt = 0;
   private pausedTotal = 0;
 
-  constructor(private readonly stream: MediaStream) {}
+  /** `mirrorFrom`: the playing preview video, to record flipped left-right. */
+  constructor(private readonly stream: MediaStream, private readonly mirrorFrom?: HTMLVideoElement) {}
 
   get state(): RecordingState | 'none' {
     return this.rec?.state ?? 'none';
@@ -94,7 +133,12 @@ export class TakeRecorder {
   start(onError: (msg: string) => void): void {
     if (typeof MediaRecorder === 'undefined') throw new Error('This browser cannot record video (no MediaRecorder).');
     const mimeType = pickRecorderType();
-    const rec = new MediaRecorder(this.stream, {
+    let input = this.stream;
+    if (this.mirrorFrom) {
+      this.mirror = mirroredStream(this.stream, this.mirrorFrom);
+      input = this.mirror.stream;
+    }
+    const rec = new MediaRecorder(input, {
       ...(mimeType ? { mimeType } : {}),
       videoBitsPerSecond: 8_000_000,
       audioBitsPerSecond: 128_000,
@@ -134,6 +178,8 @@ export class TakeRecorder {
         const blob = new Blob(this.chunks, { type: mime.split(';')[0] });
         this.chunks = [];
         this.rec = null;
+        this.mirror?.stop();
+        this.mirror = null;
         resolve({
           blob,
           mime: blob.type,

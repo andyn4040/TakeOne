@@ -6,15 +6,24 @@ export interface Script {
   title: string;
   body: string;
   updatedAt: number;
+  /** Optional series name, used in the Drive project folder name. */
+  series?: string;
+  /** The script's Drive project folder, set on its first upload. */
+  drive?: { folderId: string; number: number; name: string; rootId: string };
 }
 
 const DB_NAME = 'takeone';
 const STORE = 'scripts';
+export const UPLOADS = 'uploads';
 
-function openDb(): Promise<IDBDatabase> {
+export function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(UPLOADS)) db.createObjectStore(UPLOADS, { keyPath: 'id' });
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -73,7 +82,34 @@ export interface Settings {
   lang: string;
   facing: 'user' | 'environment';
   mirrorPreview: boolean;
+  /** Save front-camera videos mirrored, as seen in the preview. */
+  mirrorRecording: boolean;
+  drive: DriveSettings;
 }
+
+export interface DriveSettings {
+  /** Folder that holds the numbered project folders (e.g. "Social Media"). */
+  rootId: string;
+  rootName: string;
+  projectPattern: string;
+  rawFolder: string;
+  exportsFolder: string;
+  digits: number;
+  clipPattern: string;
+  /** Upload every take as soon as it's recorded. */
+  autoUpload: boolean;
+}
+
+export const DEFAULT_DRIVE: DriveSettings = {
+  rootId: '',
+  rootName: '',
+  projectPattern: '{num} - ({series}) {title}',
+  rawFolder: 'Raw Clips',
+  exportsFolder: 'Exports',
+  digits: 3,
+  clipPattern: '{num} - {title} - Take {take}',
+  autoUpload: true,
+};
 
 export const DEFAULT_SETTINGS: Settings = {
   fontSize: 30,
@@ -90,13 +126,16 @@ export const DEFAULT_SETTINGS: Settings = {
   lang: 'en-US',
   facing: 'user',
   mirrorPreview: true,
+  mirrorRecording: true,
+  drive: DEFAULT_DRIVE,
 };
 
 const SETTINGS_KEY = 'takeone.settings';
 
 export function loadSettings(): Settings {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') };
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
+    return { ...DEFAULT_SETTINGS, ...saved, drive: { ...DEFAULT_DRIVE, ...(saved.drive ?? {}) } };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

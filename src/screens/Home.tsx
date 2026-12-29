@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Route } from '../App';
 import { deleteScript, listScripts, type Script } from '../lib/storage';
 import { useOnline } from '../lib/useOnline';
+import Uploads from '../components/Uploads';
 
 export default function Home({ go }: { go: (r: Route) => void }) {
   const [scripts, setScripts] = useState<Script[] | null>(null);
@@ -32,6 +33,8 @@ export default function Home({ go }: { go: (r: Route) => void }) {
       {!online && <p className="notice">Offline. Scripts and recording work; following your voice needs a connection.</p>}
       {error && <p className="notice err">{error}</p>}
 
+      <Uploads onGo={() => go({ name: 'settings' })} />
+
       <button className="primary wide" onClick={() => go({ name: 'edit' })}>New script</button>
 
       {scripts && scripts.length === 0 && (
@@ -46,9 +49,13 @@ export default function Home({ go }: { go: (r: Route) => void }) {
         {scripts?.map((s) => (
           <li key={s.id}>
             <button className="script-main" onClick={() => go({ name: 'record', id: s.id })}>
-              <strong>{s.title || 'Untitled'}</strong>
+              <strong>
+                {s.drive && <span className="catno">No. {String(s.drive.number).padStart(3, '0')}</span>}
+                {s.series && <span className="series">{s.series}</span>}
+                {s.title || 'Untitled'}
+              </strong>
               <span className="muted clamp">{s.body.trim().slice(0, 140) || 'Empty script'}</span>
-              <span className="meta">{wordCount(s.body)} words · ~{readMinutes(s.body)} · {new Date(s.updatedAt).toLocaleDateString()}</span>
+              <span className="meta">{wordCount(s.body)} words, about {readMinutes(s.body)} to read. Edited {new Date(s.updatedAt).toLocaleDateString()}.</span>
             </button>
             <div className="script-actions">
               <button onClick={() => go({ name: 'record', id: s.id })} className="rec-chip" aria-label="Record">

@@ -72,6 +72,11 @@ export default function Editor({ id, go }: { id?: string; go: (r: Route) => void
 
       <input className="title-input" placeholder="Script title" value={script.title}
         onChange={(e) => update({ title: e.target.value })} />
+      <div className="meta-row">
+        <input className="series-input" placeholder="Series (optional)" value={script.series ?? ''}
+          onChange={(e) => update({ series: e.target.value })} />
+        {script.drive && <span className="catno" title={script.drive.name}>No. {String(script.drive.number).padStart(3, '0')}</span>}
+      </div>
       <textarea className="body-input" placeholder={'Write or paste your script.\n\nBlank lines start a new paragraph.'}
         value={script.body} onChange={(e) => update({ body: e.target.value })} />
 

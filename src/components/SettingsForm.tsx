@@ -94,6 +94,10 @@ export default function SettingsForm({ settings: s, onChange, compact }: Props) 
             <input type="checkbox" checked={s.mirrorPreview} onChange={(e) => set('mirrorPreview', e.target.checked)} />
           </label>
           <label className="row">
+            <span>Save front-camera videos mirrored</span>
+            <input type="checkbox" checked={s.mirrorRecording} onChange={(e) => set('mirrorRecording', e.target.checked)} />
+          </label>
+          <label className="row">
             <span>Speech language</span>
             <select value={s.lang} onChange={(e) => set('lang', e.target.value)}>
               <option value="en-US">English (US)</option>

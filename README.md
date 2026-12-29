@@ -13,6 +13,8 @@ A personal teleprompter camera for iPhone, built as a Progressive Web App (PWA) 
 - **Fixed-speed fallback**: scrolls by words per minute (80–240).
 - **Teleprompter settings**: text size (14–120), width, left/right position, reading-line position (up to the very top), text-window height, color, backdrop opacity and phrase highlight. These are available mid-take from **Aa**. Named **presets** save a whole setup: tap a chip to apply it, and manage them (update, rename, delete) on the Settings screen.
 - **Review and export**: plays the take back. **Save to Photos** opens the iOS share sheet; choose *Save Video*. If file sharing isn't offered, it downloads to Files instead.
+- **Google Drive filing** (Settings › Google Drive): connect a Google account, pick a folder, and every take uploads to `Folder/NNN - (Series) Title/Raw Clips/NNN - Title - Take NN.mp4`. An `Exports` folder is made alongside. Numbers continue from the highest already in the folder, and an existing folder with the same title is reused. Patterns, subfolder names and digits are configurable. Uploads queue on the phone (IndexedDB) and resume after a lost connection, closing the app, or a sign-in. Needs `GOOGLE_CLIENT_ID` in `src/config.ts`.
+- **Mirrored recording**: front-camera takes are saved mirrored, matching the preview. This is drawn through a canvas, and there's a setting to turn it off.
 - **Device check** (Settings › Run device check) is the Stage 1 proof of concept. See below.
 - **Offline**: a service worker caches the app shell. The app tells you when following your voice needs a connection.
 
