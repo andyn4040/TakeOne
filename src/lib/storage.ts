@@ -63,7 +63,9 @@ export interface Settings {
   textColor: string;
   overlayOpacity: number; // 0..1 backdrop behind the text
   textWidth: number; // % of screen width
+  textShift: number; // horizontal position, % of screen width (negative = left)
   guideOffset: number; // % from top where the reading line sits
+  windowHeight: number; // % from top where the text window ends (text fades out there)
   countdown: 0 | 3 | 5;
   mode: 'speech' | 'fixed';
   wpm: number; // fixed-speed mode
@@ -78,7 +80,9 @@ export const DEFAULT_SETTINGS: Settings = {
   textColor: '#ffffff',
   overlayOpacity: 0.45,
   textWidth: 92,
+  textShift: 0,
   guideOffset: 20,
+  windowHeight: 62,
   countdown: 3,
   mode: 'speech',
   wpm: 150,

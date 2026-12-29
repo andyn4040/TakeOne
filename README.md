@@ -11,7 +11,7 @@ A personal teleprompter camera for iPhone, built as a Progressive Web App (PWA) 
 - **Speech following** (the core feature). The text moves only when recognized words show you've moved on. When you pause, it stays still. See *How following works* below.
 - **Manual control, always available**: tap any word to jump there, ◀ ▶ moves one phrase, ⏮ ⏭ moves one paragraph, and tapping the status pill holds or resumes tracking.
 - **Fixed-speed fallback**: scrolls by words per minute (80–240).
-- **Teleprompter settings**: text size, width, color, reading-line position, backdrop opacity and phrase highlight. These are available mid-take from **Aa**.
+- **Teleprompter settings**: text size (14–120), width, left/right position, reading-line position (up to the very top), text-window height, color, backdrop opacity and phrase highlight. These are available mid-take from **Aa**.
 - **Review and export**: plays the take back. **Save to Photos** opens the iOS share sheet; choose *Save Video*. If file sharing isn't offered, it downloads to Files instead.
 - **Device check** (Settings › Run device check) is the Stage 1 proof of concept. See below.
 - **Offline**: a service worker caches the app shell. The app tells you when following your voice needs a connection.

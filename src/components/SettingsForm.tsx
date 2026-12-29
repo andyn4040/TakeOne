@@ -16,18 +16,30 @@ export default function SettingsForm({ settings: s, onChange, compact }: Props) 
     <div className="settings-form">
       <label className="row">
         <span>Text size</span>
-        <input type="range" min={18} max={64} value={s.fontSize} onChange={(e) => set('fontSize', +e.target.value)} />
+        <input type="range" min={14} max={120} value={s.fontSize} onChange={(e) => set('fontSize', +e.target.value)} />
         <output>{s.fontSize}</output>
       </label>
       <label className="row">
         <span>Text width</span>
-        <input type="range" min={55} max={100} value={s.textWidth} onChange={(e) => set('textWidth', +e.target.value)} />
+        <input type="range" min={30} max={100} value={s.textWidth} onChange={(e) => set('textWidth', +e.target.value)} />
         <output>{s.textWidth}%</output>
       </label>
       <label className="row">
+        <span>Left / right</span>
+        <input type="range" min={-35} max={35} value={s.textShift} onChange={(e) => set('textShift', +e.target.value)} />
+        <output>{s.textShift > 0 ? `→ ${s.textShift}` : s.textShift < 0 ? `← ${-s.textShift}` : 'center'}</output>
+      </label>
+      <label className="row">
         <span>Reading line</span>
-        <input type="range" min={14} max={45} value={s.guideOffset} onChange={(e) => set('guideOffset', +e.target.value)} />
+        <input type="range" min={0} max={70} value={s.guideOffset}
+          onChange={(e) => { const g = +e.target.value; onChange({ ...s, guideOffset: g, windowHeight: Math.max(s.windowHeight, g + 10) }); }} />
         <output>{s.guideOffset}%</output>
+      </label>
+      <label className="row">
+        <span>Window height</span>
+        <input type="range" min={15} max={100} value={s.windowHeight}
+          onChange={(e) => { const h = +e.target.value; onChange({ ...s, windowHeight: h, guideOffset: Math.min(s.guideOffset, h - 10) }); }} />
+        <output>{s.windowHeight}%</output>
       </label>
       <label className="row">
         <span>Backdrop</span>

@@ -115,14 +115,9 @@ blockquote { margin: 0; padding: 12px 14px; background: var(--panel); border-rad
 
 .prompter {
   position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-  /* Darken the top of the frame for legibility; fade the text out toward the bottom. */
-  background: linear-gradient(to bottom,
-    rgba(0,0,0,var(--backdrop)) 0%, rgba(0,0,0,var(--backdrop)) 45%, rgba(0,0,0,0) 62%);
-  /* Text fades out under the top buttons and toward the bottom controls. */
-  --fade-top: linear-gradient(to bottom, transparent 0, transparent calc(var(--safe-top) + 40px), #000 calc(var(--safe-top) + 96px), #000 55%, transparent 68%);
-  -webkit-mask-image: var(--fade-top);
-  mask-image: var(--fade-top);
 }
+/* Backdrop and text window are sized from settings in Prompter.tsx. */
+.prompter-backdrop, .prompter-window { position: absolute; inset: 0; pointer-events: none; }
 .prompter-col {
   position: relative; margin: 0 auto; pointer-events: auto;
   font-weight: 600; line-height: 1.32; letter-spacing: -0.005em;
@@ -203,7 +198,7 @@ blockquote { margin: 0; padding: 12px 14px; background: var(--panel); border-rad
   position: absolute; left: 10px; right: 10px; bottom: calc(var(--safe-bottom) + 10px); z-index: 5;
   background: rgba(22,22,24,.96); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  max-height: 70vh; overflow: auto;
+  max-height: 46vh; overflow: auto; /* leave the text visible while adjusting */
 }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .error-sheet p { margin: 0 0 12px; }

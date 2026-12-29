@@ -30,13 +30,28 @@ export default function Prompter({ model, currentWord, settings, onTapWord }: Pr
     setOffset(guide - el.offsetTop);
   }, [currentWord, model, settings.guideOffset, settings.fontSize, settings.textWidth]);
 
+  // The text window: from just above the reading line (one read line stays
+  // faintly visible) down to windowHeight, with soft edges.
+  const vh = window.innerHeight;
+  const guidePx = (vh * settings.guideOffset) / 100;
+  const linePx = settings.fontSize * 1.32;
+  const topClear = Math.max(0, guidePx - linePx * 1.6);
+  const topSolid = Math.max(0, guidePx - linePx * 0.15);
+  const bottomPx = (vh * settings.windowHeight) / 100;
+  const bottomSolid = Math.max(topSolid, bottomPx - Math.min(80, vh * 0.08));
+  const mask = `linear-gradient(to bottom, transparent ${topClear}px, #000 ${topSolid}px, #000 ${bottomSolid}px, transparent ${bottomPx}px)`;
+  const shade = `rgba(0,0,0,${settings.overlayOpacity})`;
+  const backdrop = `linear-gradient(to bottom, ${shade} 0, ${shade} ${bottomSolid}px, rgba(0,0,0,0) ${bottomPx + 40}px)`;
+
   const onClick = (e: React.MouseEvent) => {
     const w = (e.target as HTMLElement).closest<HTMLElement>('[data-w]')?.dataset.w;
     if (w !== undefined) onTapWord(+w);
   };
 
   return (
-    <div className="prompter" style={{ ['--backdrop' as string]: String(settings.overlayOpacity) }}>
+    <div className="prompter">
+      <div className="prompter-backdrop" style={{ background: backdrop }} />
+      <div className="prompter-window" style={{ WebkitMaskImage: mask, maskImage: mask }}>
       <div
         ref={columnRef}
         className={'prompter-col' + (settings.highlight ? ' hl' : '')}
@@ -44,7 +59,7 @@ export default function Prompter({ model, currentWord, settings, onTapWord }: Pr
           width: `${settings.textWidth}%`,
           fontSize: `${settings.fontSize}px`,
           color: settings.textColor,
-          transform: `translate3d(0, ${offset}px, 0)`,
+          transform: `translate3d(${settings.textShift}vw, ${offset}px, 0)`,
         }}
         onClick={onClick}
       >
@@ -60,6 +75,7 @@ export default function Prompter({ model, currentWord, settings, onTapWord }: Pr
           />
         ))}
         <div className="prompter-end">— end —</div>
+      </div>
       </div>
       <div className="guide" style={{ top: `${settings.guideOffset}%` }} aria-hidden />
     </div>
