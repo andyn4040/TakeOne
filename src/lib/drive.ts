@@ -45,6 +45,20 @@ export function listFiles(parentId: string): Promise<DriveItem[]> {
   return listAll(`'${q(parentId)}' in parents and mimeType!='${FOLDER}' and trashed=false`);
 }
 
+/** Files in a folder whose name contains `text`, newest first. */
+export async function findFiles(parentId: string, text: string): Promise<DriveItem[]> {
+  const query = `'${q(parentId)}' in parents and mimeType!='${FOLDER}' and trashed=false and name contains '${q(text)}'`;
+  const url = `${API}/files?${ALL}&pageSize=20&orderBy=modifiedTime desc&q=${encodeURIComponent(query)}&fields=${encodeURIComponent('files(id,name)')}`;
+  return (await json<{ files: DriveItem[] }>(await gfetch(url))).files;
+}
+
+/** The contents of a plain-text file on Drive. */
+export async function downloadText(id: string): Promise<string> {
+  const res = await gfetch(`${API}/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`);
+  if (!res.ok) throw new Error(`Google Drive: couldn't read the file (${res.status}).`);
+  return res.text();
+}
+
 export async function listSharedDrives(): Promise<DriveItem[]> {
   const r = await json<{ drives?: DriveItem[] }>(await gfetch(`${API}/drives?pageSize=100`));
   return r.drives ?? [];

@@ -62,6 +62,36 @@ export async function renameSeries(from: string, to: string | undefined): Promis
   }
 }
 
+/**
+ * Saves imported scripts. 'replace' deletes every script on the phone first
+ * (projects already on Drive are untouched); 'add' updates a script with the
+ * same title and adds the rest. The file's first script ends up at the top.
+ */
+export async function importScripts(
+  items: { title: string; series?: string; body: string }[],
+  mode: 'replace' | 'add',
+): Promise<void> {
+  const existing = await listScripts();
+  if (mode === 'replace') {
+    for (const old of existing) await deleteScript(old.id);
+  }
+  const now = Date.now();
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const match = mode === 'add'
+      ? existing.find((x) => x.title.trim().toLowerCase() === item.title.trim().toLowerCase())
+      : undefined;
+    const script: Script = {
+      ...(match ?? newScript()),
+      title: item.title,
+      series: item.series,
+      body: item.body,
+      updatedAt: now - i, // keeps the file's order on the scripts screen
+    };
+    await tx('readwrite', (s) => s.put(script));
+  }
+}
+
 export async function deleteScript(id: string): Promise<void> {
   await tx('readwrite', (s) => s.delete(id));
 }
