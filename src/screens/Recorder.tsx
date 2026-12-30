@@ -38,7 +38,6 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
   const [facing, setFacing] = useState<Facing>(settings.facing);
   const [error, setError] = useState('');
   const [countdown, setCountdown] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
   const [position, setPosition] = useState(0); // token index
   const [status, setStatus] = useState<Status>('Ready');
   const [speechNote, setSpeechNote] = useState('');
@@ -279,13 +278,6 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
     }
   };
 
-  // Timer
-  useEffect(() => {
-    if (phase !== 'recording' && phase !== 'paused') return;
-    const t = window.setInterval(() => setElapsed(recorderRef.current?.elapsedMs() ?? 0), 250);
-    return () => window.clearInterval(t);
-  }, [phase]);
-
   // iOS stops the camera when the app leaves the foreground: save what we have.
   useEffect(() => {
     const onHide = () => {
@@ -372,9 +364,7 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
         <div className="status-row">
           {/* The timer lives down here, away from the script at the top of the screen. */}
           {live && (
-            <div className={'rec-timer' + (phase === 'paused' ? ' paused' : '')} role="timer" aria-label="Recording time">
-              <span className="dot" />{formatDuration(elapsed)}
-            </div>
+            <RecTimer recorder={recorderRef} paused={phase === 'paused'} />
           )}
           <button className={'status ' + statusClass(status)} onClick={live ? onStatusTap : undefined}>
             <span className="status-dot" />
@@ -414,4 +404,23 @@ function statusClass(s: Status): string {
     case 'Searching…': case 'Tracking paused': case 'Tap to resume': return 'warn';
     default: return 'bad';
   }
+}
+
+/**
+ * The recording time. It ticks on its own, so the rest of the recording
+ * screen (camera, script) isn't redrawn every tick.
+ */
+function RecTimer({ recorder, paused }: { recorder: React.RefObject<TakeRecorder | null>; paused: boolean }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const tick = () => setElapsed(recorder.current?.elapsedMs() ?? 0);
+    tick();
+    const t = window.setInterval(tick, 250);
+    return () => window.clearInterval(t);
+  }, [recorder]);
+  return (
+    <div className={'rec-timer' + (paused ? ' paused' : '')} role="timer" aria-label="Recording time">
+      <span className="dot" />{formatDuration(elapsed)}
+    </div>
+  );
 }

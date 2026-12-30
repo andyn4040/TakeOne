@@ -285,9 +285,10 @@ blockquote { margin: 0; padding: 18px 20px; background: var(--surface); border-r
 .hud-top.receded .hud-btn { transform: scale(.78); opacity: .4; }
 .hud-top.receded .hud-btn:active { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .hud-btn { transition: none; } }
+/* Plain translucent fill, no backdrop blur: over live video a blur is redone
+   every camera frame, which costs battery and heat and never shows in the take. */
 .hud-btn, .ctl, .status, .rec-timer, .pause-btn, .hud-pill {
-  background: rgba(240,241,239,.82); color: var(--text);
-  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  background: rgba(240,241,239,.88); color: var(--text);
 }
 .hud-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 .rec-timer {

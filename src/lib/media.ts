@@ -4,17 +4,17 @@ export async function openCamera(facing: Facing, withAudio = true): Promise<Medi
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error('Camera access needs HTTPS and a browser that supports it.');
   }
-  return navigator.mediaDevices.getUserMedia({
-    video: {
-      facingMode: facing,
-      width: { ideal: 1920 },
-      height: { ideal: 1080 },
-      frameRate: { ideal: 30 },
-    },
-    audio: withAudio
-      ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      : false,
-  });
+  const audio = withAudio
+    ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    : false;
+  const video = { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } };
+  try {
+    // Cap at 30 fps: the takes are 30 fps, and a camera running faster only makes heat.
+    return await navigator.mediaDevices.getUserMedia({ video: { ...video, frameRate: { ideal: 30, max: 30 } }, audio });
+  } catch (err) {
+    if ((err as DOMException)?.name !== 'OverconstrainedError') throw err;
+    return navigator.mediaDevices.getUserMedia({ video: { ...video, frameRate: { ideal: 30 } }, audio });
+  }
 }
 
 export function stopStream(stream: MediaStream | null | undefined): void {
