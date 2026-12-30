@@ -337,13 +337,8 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
           onTapWord={(w) => moveTo(tokenAtWord(model, w))} />
       )}
 
-      <div className="hud-top">
+      <div className={"hud-top" + (live ? " receded" : "")}>
         <button className="hud-btn" onClick={leave} aria-label="Close"><Icon name="close" /></button>
-        {live ? (
-          <div className={'rec-timer' + (phase === 'paused' ? ' paused' : '')}>
-            <span className="dot" />{formatDuration(elapsed)}
-          </div>
-        ) : <div />}
         <div className="hud-right">
           {!live && <button className="hud-btn" onClick={flip} aria-label="Switch camera" disabled={phase !== 'preview'}><Icon name="flip" /></button>}
           <button className="hud-btn" onClick={() => setPanel((p) => !p)} aria-label="Teleprompter settings"><Icon name="type" /></button>
@@ -375,6 +370,12 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
 
       <div className="hud-bottom">
         <div className="status-row">
+          {/* The timer lives down here, away from the script at the top of the screen. */}
+          {live && (
+            <div className={'rec-timer' + (phase === 'paused' ? ' paused' : '')} role="timer" aria-label="Recording time">
+              <span className="dot" />{formatDuration(elapsed)}
+            </div>
+          )}
           <button className={'status ' + statusClass(status)} onClick={live ? onStatusTap : undefined}>
             <span className="status-dot" />
             {live ? status : settings.mode === 'speech' ? 'Follows your voice' : `Fixed · ${settings.wpm} wpm`}
