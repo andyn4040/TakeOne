@@ -96,13 +96,14 @@ export function subscribeUploads(l: Listener): () => void {
   return () => listeners.delete(l);
 }
 
-export async function enqueueTake(take: Take, scriptId: string): Promise<UploadJob> {
+/** Queues a take for Drive. `blob` is the file to send (the mirrored copy, when there is one). */
+export async function enqueueTake(take: Take, scriptId: string, blob: Blob = take.blob): Promise<UploadJob> {
   const job: UploadJob = {
     id: crypto.randomUUID?.() ?? String(Date.now()),
     scriptId,
-    blob: take.blob,
-    mime: take.mime,
-    size: take.blob.size,
+    blob,
+    mime: blob.type || take.mime,
+    size: blob.size,
     createdAt: Date.now(),
     status: 'queued',
     sent: 0,

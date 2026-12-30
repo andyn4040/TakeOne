@@ -346,3 +346,14 @@ blockquote { margin: 0; padding: 18px 20px; background: var(--surface); border-r
 .num-input:focus-visible { box-shadow: 0 0 0 2px var(--charcoal); }
 .series-settings { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .series-settings .preset-list { align-self: stretch; }
+
+.video-card { position: relative; }
+.mirror-progress {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(78%, 280px);
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
+  background: rgba(240,241,239,.92); color: var(--text); font-size: 14px; font-weight: 500;
+}
+.mirror-progress .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.mirror-progress .bar i { display: block; height: 100%; background: var(--charcoal); border-radius: 3px; transition: width .3s; }
+.mirror-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); }
+.mirror-toggle input { width: 18px; height: 18px; accent-color: var(--charcoal); }

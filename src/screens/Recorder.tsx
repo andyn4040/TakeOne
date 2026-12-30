@@ -215,8 +215,7 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
     const stream = streamRef.current;
     if (!stream) return;
     try {
-      const mirror = facing === 'user' && settings.mirrorRecording ? videoRef.current ?? undefined : undefined;
-      const rec = new TakeRecorder(stream, mirror);
+      const rec = new TakeRecorder(stream, facing === 'user');
       await rec.start((msg) => setError(msg));
       recorderRef.current = rec;
       setPhaseBoth('recording');
@@ -228,7 +227,7 @@ export default function Recorder({ scriptId, settings, setSettings, go }: Props)
       setError(describeMediaError(err));
       setPhaseBoth('preview');
     }
-  }, [stopFollowing, facing, settings.mirrorRecording]);
+  }, [stopFollowing, facing]);
 
   const startCountdown = () => {
     setPanel(false);

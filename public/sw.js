@@ -2,7 +2,7 @@
 // Navigations are network-first (so a new deploy is picked up when online),
 // everything else same-origin is cache-first and filled on first use.
 // Nothing the user creates (scripts, audio, video) ever passes through here.
-const CACHE = 'takeone-shell-v9';
+const CACHE = 'takeone-shell-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

@@ -62,66 +62,23 @@ export interface Take {
   url: string;
   durationMs: number;
   fileName: string;
-}
-
-/**
- * MediaRecorder wrapper. Chunks are collected every second so a long take
- * isn't one giant buffer flushed at the end.
- */
-/**
- * A copy of the camera stream with the picture flipped left-right, drawn
- * frame by frame from a playing <video> onto a canvas. Used to save
- * front-camera takes the way they looked in the (mirrored) preview.
- */
-export function mirroredStream(source: MediaStream, video: HTMLVideoElement): { stream: MediaStream; ready: Promise<void>; stop: () => void } {
-  const canvas = document.createElement('canvas');
-  const settings = source.getVideoTracks()[0]?.getSettings() ?? {};
-  canvas.width = video.videoWidth || settings.width || 1080;
-  canvas.height = video.videoHeight || settings.height || 1920;
-  const ctx = canvas.getContext('2d', { alpha: false })!;
-  let stopped = false;
-  let firstFrame: () => void = () => undefined;
-  const ready = new Promise<void>((resolve) => { firstFrame = resolve; });
-  const fps = source.getVideoTracks()[0]?.getSettings().frameRate ?? 30;
-  // Capture first, then draw: the canvas track only carries frames drawn after it exists.
-  const canvasStream = canvas.captureStream(fps);
-  // Redraw on every screen refresh. (requestVideoFrameCallback looked tidier
-  // but doesn't reliably fire, which left takes with no video track at all.)
-  const draw = () => {
-    if (stopped) return;
-    if (video.videoWidth && video.readyState >= 2) {
-      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-      }
-      ctx.setTransform(-1, 0, 0, 1, canvas.width, 0);
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      firstFrame();
-    }
-    requestAnimationFrame(draw);
-  };
-  requestAnimationFrame(draw);
-  const stream = new MediaStream([...canvasStream.getVideoTracks(), ...source.getAudioTracks()]);
-  return {
-    stream,
-    ready,
-    stop: () => {
-      stopped = true;
-      canvasStream.getVideoTracks().forEach((t) => t.stop());
-    },
-  };
+  /** Shot on the front camera, so it can be saved mirrored. */
+  frontCamera: boolean;
 }
 
 export class TakeRecorder {
   private rec: MediaRecorder | null = null;
-  private mirror: ReturnType<typeof mirroredStream> | null = null;
   private chunks: Blob[] = [];
   private startedAt = 0;
   private pausedAt = 0;
   private pausedTotal = 0;
 
-  /** `mirrorFrom`: the playing preview video, to record flipped left-right. */
-  constructor(private readonly stream: MediaStream, private readonly mirrorFrom?: HTMLVideoElement) {}
+  /**
+   * Records the camera stream exactly as it comes. Front-camera takes are
+   * mirrored afterwards (lib/mirror.ts): flipping live through a canvas left
+   * some takes with frozen video and a broken length.
+   */
+  constructor(private readonly stream: MediaStream, private readonly frontCamera = false) {}
 
   get state(): RecordingState | 'none' {
     return this.rec?.state ?? 'none';
@@ -137,19 +94,11 @@ export class TakeRecorder {
     return now - this.startedAt - this.pausedTotal - pausedNow;
   }
 
-  /** Resolves once recording has actually begun (mirroring waits for its first frame). */
+  /** Resolves once recording has begun. */
   async start(onError: (msg: string) => void): Promise<void> {
     if (typeof MediaRecorder === 'undefined') throw new Error('This browser cannot record video (no MediaRecorder).');
     const mimeType = pickRecorderType();
-    let input = this.stream;
-    if (this.mirrorFrom) {
-      this.mirror = mirroredStream(this.stream, this.mirrorFrom);
-      input = this.mirror.stream;
-      await Promise.race([this.mirror.ready, new Promise((r) => setTimeout(r, 1500))]);
-      // Two more frames so the encoder starts with a picture, not an empty canvas.
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    }
-    const rec = new MediaRecorder(input, {
+    const rec = new MediaRecorder(this.stream, {
       ...(mimeType ? { mimeType } : {}),
       videoBitsPerSecond: 8_000_000,
       audioBitsPerSecond: 128_000,
@@ -189,13 +138,12 @@ export class TakeRecorder {
         const blob = new Blob(this.chunks, { type: mime.split(';')[0] });
         this.chunks = [];
         this.rec = null;
-        this.mirror?.stop();
-        this.mirror = null;
         resolve({
           blob,
           mime: blob.type,
           url: URL.createObjectURL(blob),
           durationMs,
+          frontCamera: this.frontCamera,
           fileName: `TakeOne-${timestamp()}.${extensionFor(mime)}`,
         });
       };
@@ -219,8 +167,8 @@ export function formatDuration(ms: number): string {
  * Hands the video to the iOS share sheet, whose "Save Video" puts it in
  * Photos. Falls back to a download (Files) where file sharing isn't offered.
  */
-export async function shareOrDownload(take: Take): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const file = new File([take.blob], take.fileName, { type: take.mime });
+export async function shareOrDownload(take: Take, blob = take.blob): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const file = new File([blob], take.fileName, { type: blob.type || take.mime });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
@@ -230,12 +178,14 @@ export async function shareOrDownload(take: Take): Promise<'shared' | 'downloade
       // fall through to download
     }
   }
+  const url = blob === take.blob ? take.url : URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = take.url;
+  a.href = url;
   a.download = take.fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();
+  if (url !== take.url) setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return 'downloaded';
 }
 

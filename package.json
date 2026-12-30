@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^6.0.0",
+    "mediabunny": "1.66.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

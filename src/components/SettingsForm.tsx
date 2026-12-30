@@ -94,7 +94,7 @@ export default function SettingsForm({ settings: s, onChange, compact }: Props) 
             <input type="checkbox" checked={s.mirrorPreview} onChange={(e) => set('mirrorPreview', e.target.checked)} />
           </label>
           <label className="row">
-            <span>Save front-camera videos mirrored</span>
+            <span>Save front-camera videos mirrored <small className="muted">flipped after each take</small></span>
             <input type="checkbox" checked={s.mirrorRecording} onChange={(e) => set('mirrorRecording', e.target.checked)} />
           </label>
           <label className="row">
